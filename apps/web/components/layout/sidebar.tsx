@@ -83,7 +83,7 @@ export function Sidebar({ currentOrg, organizations }: { currentOrg: OrgSwitcher
       )}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex h-screen w-60 shrink-0 flex-col gap-1 overflow-hidden border-r border-border bg-surface p-3 transition-transform duration-200 lg:static lg:z-auto lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex w-60 shrink-0 flex-col gap-1 overflow-hidden border-r border-border bg-surface p-3 transition-transform duration-200 lg:static lg:z-auto lg:h-screen lg:translate-x-0",
           mobileOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
