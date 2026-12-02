@@ -161,8 +161,8 @@ export default async function SettingsPage() {
     : [];
 
   return (
-    <div className="flex flex-col gap-5 p-7">
-      <div className="flex items-center justify-between">
+    <div className="flex flex-col gap-5 p-4 sm:p-7">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-xl font-bold text-foreground">Settings</h1>
         <ContactsExportControl countries={exportCountries} />
       </div>

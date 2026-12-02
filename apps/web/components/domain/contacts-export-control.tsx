@@ -16,11 +16,11 @@ export function ContactsExportControl({ countries }: { countries: { isoCode: str
     : "/api/v1/contacts-export/vcard";
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <select
         value={country}
         onChange={(e) => setCountry(e.target.value)}
-        className="h-9 rounded-md border border-border bg-surface px-2 text-sm text-foreground"
+        className="h-9 min-w-0 rounded-md border border-border bg-surface px-2 text-sm text-foreground"
       >
         <option value="">All countries</option>
         {countries.map((c) => (
