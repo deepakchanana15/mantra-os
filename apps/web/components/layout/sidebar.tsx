@@ -3,12 +3,15 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NAV_BOTTOM, NAV_GROUPS, NAV_TOP } from "./nav-config";
 import { OrgSwitcher, type OrgSwitcherOrg } from "./org-switcher";
 
 const COLLAPSED_GROUPS_KEY = "mantraos_sidebar_collapsed_groups";
+
+/** Dispatched by Topbar's hamburger button — same window-event pattern as OPEN_COMMAND_PALETTE_EVENT. */
+export const TOGGLE_SIDEBAR_EVENT = "mantraos:toggle-sidebar";
 
 function NavLink({ href, label, icon: Icon }: { href: string; label: string; icon: React.ComponentType<{ className?: string }> }) {
   const pathname = usePathname();
@@ -29,6 +32,8 @@ function NavLink({ href, label, icon: Icon }: { href: string; label: string; ico
 
 export function Sidebar({ currentOrg, organizations }: { currentOrg: OrgSwitcherOrg; organizations: OrgSwitcherOrg[] }) {
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     try {
@@ -38,6 +43,21 @@ export function Sidebar({ currentOrg, organizations }: { currentOrg: OrgSwitcher
       // localStorage can throw or be unavailable (private browsing, etc.) — default to all expanded.
     }
   }, []);
+
+  // On phones this renders as an off-canvas drawer (see the `fixed` classes
+  // below) — toggled by Topbar's hamburger button, and closed automatically
+  // once a destination is picked, same as any mobile nav drawer.
+  useEffect(() => {
+    function handleToggle() {
+      setMobileOpen((prev) => !prev);
+    }
+    window.addEventListener(TOGGLE_SIDEBAR_EVENT, handleToggle);
+    return () => window.removeEventListener(TOGGLE_SIDEBAR_EVENT, handleToggle);
+  }, []);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
 
   const toggleGroup = (label: string) => {
     setCollapsedGroups((prev) => {
@@ -57,10 +77,29 @@ export function Sidebar({ currentOrg, organizations }: { currentOrg: OrgSwitcher
   };
 
   return (
-    <aside className="flex h-screen w-60 shrink-0 flex-col gap-1 overflow-hidden border-r border-border bg-surface p-3">
-      <div className="shrink-0">
-        <OrgSwitcher currentOrg={currentOrg} organizations={organizations} />
-      </div>
+    <>
+      {mobileOpen && (
+        <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setMobileOpen(false)} aria-hidden="true" />
+      )}
+      <aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-50 flex h-screen w-60 shrink-0 flex-col gap-1 overflow-hidden border-r border-border bg-surface p-3 transition-transform duration-200 lg:static lg:z-auto lg:translate-x-0",
+          mobileOpen ? "translate-x-0" : "-translate-x-full",
+        )}
+      >
+        <div className="flex shrink-0 items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <OrgSwitcher currentOrg={currentOrg} organizations={organizations} />
+          </div>
+          <button
+            type="button"
+            onClick={() => setMobileOpen(false)}
+            className="rounded-md p-1.5 text-faint hover:bg-surface-secondary hover:text-foreground lg:hidden"
+            aria-label="Close menu"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
 
       <nav className="mt-2 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
         <NavLink {...NAV_TOP} />
@@ -87,5 +126,6 @@ export function Sidebar({ currentOrg, organizations }: { currentOrg: OrgSwitcher
         <NavLink {...NAV_BOTTOM} />
       </div>
     </aside>
+    </>
   );
 }
